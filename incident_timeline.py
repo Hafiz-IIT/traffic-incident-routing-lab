@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import heapq
-from math import inf
+from math import inf, isfinite
 
 
 @dataclass(frozen=True)
@@ -11,6 +11,16 @@ class Incident:
     end_hour: float
     delay_minutes: float = 0.0
     closed: bool = False
+
+    def __post_init__(self) -> None:
+        for name, value in (("start_hour", self.start_hour), ("end_hour", self.end_hour),
+                            ("delay_minutes", self.delay_minutes)):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
+                raise ValueError(f"{name} must be finite")
+        if self.start_hour < 0 or self.end_hour <= self.start_hour or self.delay_minutes < 0:
+            raise ValueError("incident interval must be positive and delay non-negative")
+        if not isinstance(self.closed, bool):
+            raise ValueError("closed must be boolean")
 
     def active(self, hour: float) -> bool:
         return self.start_hour <= hour < self.end_hour
@@ -22,6 +32,12 @@ class TimedRoad:
     end: str
     base_minutes: float
     incidents: tuple[Incident, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.start or not self.end:
+            raise ValueError("road endpoints must be non-empty")
+        if isinstance(self.base_minutes, bool) or not isinstance(self.base_minutes, (int, float)) or not isfinite(self.base_minutes) or self.base_minutes <= 0:
+            raise ValueError("base_minutes must be finite and positive")
 
     def state_at(self, hour: float) -> tuple[bool, float]:
         closed = False
@@ -38,6 +54,10 @@ class TimedRoadNetwork:
         self.roads = list(roads)
 
     def route_at(self, start: str, goal: str, *, hour: float) -> dict:
+        if not isinstance(start, str) or not start or not isinstance(goal, str) or not goal:
+            raise ValueError("start and goal must be non-empty node names")
+        if isinstance(hour, bool) or not isinstance(hour, (int, float)) or not isfinite(hour) or hour < 0:
+            raise ValueError("hour must be finite and non-negative")
         adj: dict[str, list[tuple[str, float]]] = {}
         for road in self.roads:
             closed, minutes = road.state_at(hour)
