@@ -1,0 +1,21 @@
+name: Live OSRM smoke test
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 * * 2"
+
+permissions:
+  contents: read
+
+jobs:
+  osrm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Request a low-volume public route
+        run: python live_routing.py --start-lon 80.2707 --start-lat 13.0827 --end-lon 80.2425 --end-lat 13.0569
