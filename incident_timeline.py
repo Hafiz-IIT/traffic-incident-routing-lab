@@ -60,9 +60,7 @@ class TimedRoadNetwork:
             raise ValueError("hour must be finite and non-negative")
         adj: dict[str, list[tuple[str, float]]] = {}
         for road in self.roads:
-            closed, minutes = road.state_at(hour)
-            if not closed:
-                adj.setdefault(road.start, []).append((road.end, minutes))
+            adj.setdefault(road.start, []).append(road)
 
         dist = {start: 0.0}
         prev: dict[str, str] = {}
@@ -74,12 +72,19 @@ class TimedRoadNetwork:
                 continue
             if node == goal:
                 break
-            for nxt, minutes in adj.get(node, []):
+            for road in adj.get(node, []):
+                # Incident state is evaluated when the traveler reaches the road,
+                # not once globally at departure. This supports incidents that
+                # begin or end while a multi-leg trip is in progress.
+                arrival_hour = hour + cost / 60.0
+                closed, minutes = road.state_at(arrival_hour)
+                if closed:
+                    continue
                 candidate = cost + minutes
-                if candidate < dist.get(nxt, inf):
-                    dist[nxt] = candidate
-                    prev[nxt] = node
-                    heapq.heappush(queue, (candidate, nxt))
+                if candidate < dist.get(road.end, inf):
+                    dist[road.end] = candidate
+                    prev[road.end] = node
+                    heapq.heappush(queue, (candidate, road.end))
 
         if goal not in dist:
             raise ValueError("no route available")
@@ -90,4 +95,4 @@ class TimedRoadNetwork:
             node = prev[node]
             path.append(node)
         path.reverse()
-        return {"path": path, "travel_minutes": dist[goal], "hour": hour}
+        return {"path": path, "travel_minutes": dist[goal], "departure_hour": hour, "arrival_hour": hour + dist[goal] / 60.0}
