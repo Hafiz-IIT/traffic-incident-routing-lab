@@ -35,5 +35,17 @@ class IncidentTimelineTests(unittest.TestCase):
         self.assertEqual(network.route_at("A", "B", hour=9)["travel_minutes"], 4)
 
 
+    def test_later_leg_uses_its_own_arrival_time(self):
+        network = TimedRoadNetwork([
+            TimedRoad("A", "B", 40),
+            TimedRoad("B", "D", 5, (Incident(9.5, 10.5, delay_minutes=30),)),
+            TimedRoad("B", "C", 10),
+            TimedRoad("C", "D", 5),
+        ])
+        result = network.route_at("A", "D", hour=9)
+        self.assertEqual(result["path"], ["A", "B", "C", "D"])
+        self.assertAlmostEqual(result["arrival_hour"], 9 + 55 / 60)
+
+
 if __name__ == "__main__":
     unittest.main()
