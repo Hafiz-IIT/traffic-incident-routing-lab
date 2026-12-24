@@ -11,4 +11,4 @@ license={text="MIT"}
 authors=[{name="Syed Hafiz Ali"}]
 
 [tool.setuptools]
-py-modules=["traffic_incident_routing_lab"]
+py-modules=["traffic_incident_routing_lab", "incident_timeline", "live_routing"]
