@@ -36,11 +36,12 @@ python -m unittest discover -s tests -v
 - incident delay penalties
 - time-bounded closures
 - Dijkstra rerouting
+- optional live OSRM route-query adapter (public demo endpoint, no API key)
 - explicit unreachable handling
 - deterministic CI
 
 ## Research boundary
 
-A simulation laboratory, not a live traffic service or city-scale routing engine.
+A simulation laboratory, not a live traffic service or city-scale routing engine. The optional OSRM smoke test checks road-route API connectivity only; it does not supply live congestion or incident intelligence.
 
 Related: [Logistics Optimization Lab](https://github.com/Hafiz-IIT/logistics-optimization-lab)
