@@ -45,3 +45,10 @@ python -m unittest discover -s tests -v
 A simulation laboratory, not a live traffic service or city-scale routing engine. The optional OSRM smoke test checks road-route API connectivity only; it does not supply live congestion or incident intelligence.
 
 Related: [Logistics Optimization Lab](https://github.com/Hafiz-IIT/logistics-optimization-lab)
+
+
+## Time-dependent oracle validation
+
+A new exhaustive simple-path oracle (with waiting at incident event boundaries) matched the time-dependent Dijkstra route on all 50 seeded five-node synthetic networks; maximum objective gap was 7.1e-15 minutes. In the explicit waiting-vs-detour example, waiting 30 minutes for a closed 10-minute road yielded a 40-minute trip, beating the 50-minute detour. [CI run 52158946049](https://github.com/Hafiz-IIT/traffic-incident-routing-lab/actions/runs/52158946049).
+
+This oracle is for tiny synthetic networks only. It does not establish real-time traffic forecast quality or production routing reliability.
