@@ -17,3 +17,14 @@ jobs:
           python-version: "3.11"
       - name: Run deterministic tests
         run: python -m unittest discover -s tests -v
+      - name: Run time-dependent exhaustive oracle benchmark
+        id: oracle
+        run: python run_time_dependent_oracle_benchmark.py
+      - name: Upload time-dependent oracle results
+        if: steps.oracle.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: traffic-time-dependent-oracle
+          path: results/time_dependent_oracle_benchmark.json
+          if-no-files-found: error
+          retention-days: 90
