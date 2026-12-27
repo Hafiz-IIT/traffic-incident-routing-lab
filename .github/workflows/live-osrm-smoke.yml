@@ -1,6 +1,10 @@
 name: Live OSRM smoke test
 
 on:
+  push:
+    paths:
+      - "live_routing.py"
+      - ".github/workflows/live-osrm-smoke.yml"
   workflow_dispatch:
   schedule:
     - cron: "41 5 * * 2"
